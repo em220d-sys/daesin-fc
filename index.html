@@ -258,6 +258,20 @@ body{
   background:#0d1117;overflow:hidden;padding:10px;min-height:0;
 }
 
+/* ══ 왼쪽 칸 접기 (아이패드·맥) ══ */
+.sb-fold{
+  width:28px;height:28px;flex-shrink:0;border-radius:6px;border:1px solid #30363d;
+  background:#161b22;color:#c9d1d9;font-size:11px;cursor:pointer;padding:0;
+}
+.sb-fold:hover{background:#30363d;}
+#sb-open-btn{display:none;font-weight:700;color:#e6edf3;}
+@media(min-width:769px){
+  body.sb-collapsed #sidebar{display:none;}
+  body.sb-collapsed #sb-open-btn{display:inline-block;}
+  body.board-fs #sb-open-btn{display:none;}
+}
+@media(max-width:768px){ .sb-fold{display:none;} }
+
 /* ══ 경기현황판 (사이드바 탭) ══ */
 #p-game{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;}
 .gp-score-row{
@@ -879,6 +893,7 @@ body.board-fs #age-count{font-size:14px;}
 <!-- ══ SIDEBAR ══ -->
 <div id="sidebar">
   <div class="sb-head">
+    <button class="sb-fold" id="sb-fold-btn" onclick="toggleSidebar()" aria-label="왼쪽 칸 접기" title="왼쪽 칸 접기">◀</button>
     <span>⚽</span><h2>대신FC 선수단</h2>
     <span class="field-count" id="field-count">0/11</span>
     <button onclick="openMatchModal()" style="
@@ -1099,6 +1114,7 @@ body.board-fs #age-count{font-size:14px;}
       </div>
     </div>
     <div id="ctrl">
+      <button class="cbtn" id="sb-open-btn" onclick="toggleSidebar()" aria-label="왼쪽 칸 펴기">▶ 선수단</button>
       <label>포메이션</label>
       <select id="fsel">
         <option value="4-3-3">4-3-3</option>
@@ -2755,6 +2771,15 @@ function save(){
 // ══════════════════
 function isMobileDevice(){ return window.innerWidth <= 768; }
 
+// 왼쪽 칸 접기/펴기 (기기별 화면 설정이라 서버에 올리지 않음)
+function toggleSidebar(){
+  const on = document.body.classList.toggle('sb-collapsed');
+  localStorage.setItem('dasinfc_sb_collapsed', on ? '1' : '');
+  fitPitch();
+  setTimeout(fitPitch, 60);
+}
+if(localStorage.getItem('dasinfc_sb_collapsed')) document.body.classList.add('sb-collapsed');
+
 function toggleBoardFullscreen(){
   const on = document.body.classList.toggle('board-fs');
   document.getElementById('board-fs-btn').classList.toggle('pri', on);
@@ -2776,9 +2801,11 @@ function fitPitch(){
   let h = w/ratio;
   document.documentElement.style.setProperty('--pitch-w', Math.floor(w)+'px');
   document.documentElement.style.setProperty('--pitch-h', Math.floor(h)+'px');
-  // 선수 아이콘: 작전판 폭에 맞춰 커짐 (일반 화면 8%+5px, 전체화면 6.4%+5px, 최소 40px)
+  // 선수 아이콘: 작전판 폭에 맞춰 커짐 (일반 화면 8%+3px, 전체화면 6.4%+3px, 최소 40px)
   const boardFs = document.body.classList.contains('board-fs');
-  document.documentElement.style.setProperty('--fp', Math.max(40, Math.round(w*(boardFs?0.064:0.08))+5)+'px');
+  let fpx = Math.max(40, Math.round(w*(boardFs?0.064:0.08))+3);
+  if(!boardFs) fpx = Math.min(fpx, 48); // 왼쪽 칸을 접어 작전판이 커져도 전체화면 크기(48px)를 넘지 않게
+  document.documentElement.style.setProperty('--fp', fpx+'px');
 }
 
 function toggleMobileSidebar(){

@@ -2776,9 +2776,9 @@ function fitPitch(){
   let h = w/ratio;
   document.documentElement.style.setProperty('--pitch-w', Math.floor(w)+'px');
   document.documentElement.style.setProperty('--pitch-h', Math.floor(h)+'px');
-  // 선수 아이콘: 평소 40px, 전체화면에서는 작전판 폭의 8% (최소 40px)
+  // 선수 아이콘: 작전판 폭에 맞춰 커짐 (일반 화면 10%, 전체화면 8%, 최소 40px)
   const boardFs = document.body.classList.contains('board-fs');
-  document.documentElement.style.setProperty('--fp', (boardFs ? Math.max(40, Math.round(w*0.08)) : 40)+'px');
+  document.documentElement.style.setProperty('--fp', Math.max(40, Math.round(w*(boardFs?0.08:0.10)))+'px');
 }
 
 function toggleMobileSidebar(){

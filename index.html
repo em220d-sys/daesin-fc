@@ -2801,10 +2801,10 @@ function fitPitch(){
   let h = w/ratio;
   document.documentElement.style.setProperty('--pitch-w', Math.floor(w)+'px');
   document.documentElement.style.setProperty('--pitch-h', Math.floor(h)+'px');
-  // 선수 아이콘: 작전판 폭에 맞춰 커짐 (일반 화면 8%+3px, 전체화면 6.4%+3px, 최소 40px)
+  // 선수 아이콘: 작전판 폭에 맞춰 커짐 (일반 화면 8%+5px, 전체화면 6.4%+5px, 최소 40px)
   const boardFs = document.body.classList.contains('board-fs');
-  let fpx = Math.max(40, Math.round(w*(boardFs?0.064:0.08))+3);
-  if(!boardFs) fpx = Math.min(fpx, 48); // 왼쪽 칸을 접어 작전판이 커져도 전체화면 크기(48px)를 넘지 않게
+  let fpx = Math.max(40, Math.round(w*(boardFs?0.064:0.08))+5);
+  if(!boardFs) fpx = Math.min(fpx, 50); // 왼쪽 칸을 접어 작전판이 커져도 전체화면 크기(50px)를 넘지 않게
   document.documentElement.style.setProperty('--fp', fpx+'px');
 }
 

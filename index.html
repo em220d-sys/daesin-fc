@@ -1340,6 +1340,14 @@ function renderHeader() {
   document.getElementById('h-vs').textContent = vs;
 }
 
+// 경기 기록(날짜·상대)을 작전판 상단 제목에 맞춤 — 경기 기록이 기준
+function syncHeaderFromGame(){
+  matchInfo.opp  = currentGameInfo.opp  || '';
+  matchInfo.date = currentGameInfo.date || '';
+  lsSet('dasinfc_match', JSON.stringify(matchInfo));
+  renderHeader();
+}
+
 function getFiltered(pool) {
   return pool.filter(p=>{
     const mp = currentFilter==='ALL' || p.pos===currentFilter;
@@ -2090,6 +2098,19 @@ function saveHeader(){
   matchInfo.team=document.getElementById('e-team').value.trim()||matchInfo.team;
   matchInfo.opp=document.getElementById('e-opp').value.trim();
   matchInfo.date=document.getElementById('e-date').value.trim();
+  // 제목에서 고친 상대·날짜를 현재 경기 기록에도 반영
+  currentGameInfo={...currentGameInfo,opp:matchInfo.opp,date:matchInfo.date};
+  lsSet('dasinfc_current_game_info',JSON.stringify(currentGameInfo));
+  if(currentGameId){
+    const idx=gameLog.findIndex(g=>g.id===currentGameId);
+    if(idx!==-1){
+      gameLog[idx]={...gameLog[idx],opp:matchInfo.opp,date:matchInfo.date};
+      lsSet('dasinfc_game_log',JSON.stringify(gameLog));
+      renderGameLog();
+    }
+  }
+  ['at-date','mm-date'].forEach(i=>{const e=document.getElementById(i);if(e)e.value=matchInfo.date;});
+  ['at-opp','mm-opp'].forEach(i=>{const e=document.getElementById(i);if(e)e.value=matchInfo.opp;});
   closeModal('mHeader');render();
 }
 
@@ -2558,6 +2579,7 @@ function saveCurrentGame(){
 
   lsSet('dasinfc_game_log',JSON.stringify(gameLog));
   lsSet('dasinfc_current_game_info',JSON.stringify(currentGameInfo));
+  syncHeaderFromGame();
   renderGameLog();
   alert('✅ 경기 기록 저장 완료!');
 }
@@ -2569,6 +2591,7 @@ function newGame(){
   currentGameInfo={date:'',opp:'',venue:''};
   lsDel('dasinfc_current_game_id');
   lsSet('dasinfc_current_game_info',JSON.stringify(currentGameInfo));
+  syncHeaderFromGame();
   saveAttendees();
   renderRoster();
   renderGamePanel();
@@ -2585,6 +2608,7 @@ function loadGame(id){
   lsSet('dasinfc_current_game_info',JSON.stringify(currentGameInfo));
   saveAttendees();
   if(g.lineup)restoreLineup(g.lineup);
+  syncHeaderFromGame(); // 저장된 라인업 속 옛 제목 대신 이 경기의 날짜·상대로 표시
   renderRoster();
   renderGamePanel();
   renderAttendTab();
@@ -2691,6 +2715,7 @@ function saveMatchModal(){
   }
   lsSet('dasinfc_game_log',JSON.stringify(gameLog));
   lsSet('dasinfc_current_game_info',JSON.stringify(currentGameInfo));
+  syncHeaderFromGame();
   if(document.getElementById('p-attend').style.display!=='none')renderAttendTab();
 
   // 저장 완료 피드백
@@ -2714,6 +2739,7 @@ function quickSaveGame(){
     currentGameInfo={...currentGameInfo,date:`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
   }
   const {date='',opp='',venue=''}=currentGameInfo;
+  syncHeaderFromGame();
   const fieldIds=new Set(fieldPlayers.map(f=>f.id));
   const attendeeArr=[...currentAttendees];
   const starters=attendeeArr.filter(id=>fieldIds.has(id)).length;
@@ -2749,6 +2775,7 @@ function newGameFromModal(){
   currentGameInfo={date:'',opp:'',venue:''};
   lsDel('dasinfc_current_game_id');
   lsSet('dasinfc_current_game_info',JSON.stringify(currentGameInfo));
+  syncHeaderFromGame();
   saveAttendees();
   closeModal('mMatch');
   renderRoster();renderGamePanel();
@@ -2848,6 +2875,10 @@ function openMobileTab(tab){
 setPitchView(pitchView);
 refreshAgeGroups();
 refreshAgeOptionLabels();
+// 불러온 경기가 있으면 상단 제목을 그 경기의 날짜·상대로 맞춤
+if(currentGameId && (currentGameInfo.opp||currentGameInfo.date)){
+  matchInfo.opp=currentGameInfo.opp||''; matchInfo.date=currentGameInfo.date||'';
+}
 render();
 fitPitch();
 setTimeout(fitPitch, 150);
